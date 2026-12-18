@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tenun NTT — Peminjaman Pakaian Adat</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f5f1e8; color: #2d2d2d; line-height: 1.6; }
+
+    /* ===== HEADER ===== */
+    header {
+      background: linear-gradient(135deg, #8b4513, #a0522d);
+      color: white; padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo h1 { font-size: 1.5rem; letter-spacing: 1px; }
+    .logo span { font-size: 1.8rem; }
+
+    /* Menu Daftar Pinjam hanya muncul saat admin login */
+    nav a {
+      color: white; text-decoration: none; margin-left: 1.5rem;
+      font-weight: 500; transition: 0.3s; padding-bottom: 4px; cursor: pointer;
+      display: none;
+    }
+    body.admin nav a#navDaftar { display: inline-block; }
+    nav a:hover { color: #ffd700; }
+    nav a.active { color: #ffd700; border-bottom: 2px solid #ffd700; }
+
+    /* ===== SISTEM HALAMAN ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== LANDING PAGE ===== */
+    .landing-hero {
+      min-height: 90vh;
+      background: url('https://images.unsplash.com/photo-1582201942988-13e60e4556ee?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      position: relative;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      color: white;
+    }
+    .landing-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.75) 100%);
+    }
+    .landing-hero-content {
+      position: relative; z-index: 2;
+      max-width: 850px; padding: 2rem;
+    }
+    .landing-tag {
+      display: inline-block;
+      background: rgba(255,215,0,0.15); color: #ffd700;
+      padding: 0.5rem 1.3rem; border-radius: 30px;
+      font-size: 0.9rem; font-weight: 600; margin-bottom: 1.5rem;
+      border: 1px solid rgba(255,215,0,0.3); letter-spacing: 1.2px;
+      backdrop-filter: blur(6px);
+      animation: fadeInUp 0.7s ease both;
+    }
+    .landing-hero-content h1 {
+      font-size: 3.5rem; font-weight: 800; line-height: 1.15;
+      margin-bottom: 1.2rem; text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      animation: fadeInUp 0.7s ease 0.15s both;
+    }
+    .landing-hero-content h1 .accent { color: #ffd700; }
+    .landing-hero-content p {
+      font-size: 1.15rem; margin-bottom: 2rem; color: #eaeaea;
+      max-width: 620px; margin-left: auto; margin-right: auto;
+      animation: fadeInUp 0.7s ease 0.3s both;
+    }
+    .landing-cta {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      animation: fadeInUp 0.7s ease 0.45s both;
+    }
+    .landing-btn-primary {
+      background: #ffd700; color: #8b4513;
+      font-weight: 700; padding: 1rem 2.2rem; font-size: 1.05rem;
+      border-radius: 8px; border: none; cursor: pointer; transition: 0.3s;
+    }
+    .landing-btn-primary:hover {
+      background: #ffed4e; transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(255,215,0,0.4);
+    }
+    .landing-hero .btn-secondary {
+      background: rgba(255,255,255,0.12);
+      border: 2px solid white; color: white;
+      padding: 1rem 2.2rem; font-size: 1.05rem; font-weight: 600;
+      border-radius: 8px; cursor: pointer; transition: 0.3s;
+      backdrop-filter: blur(6px);
+    }
+    .landing-hero .btn-secondary:hover {
+      background: white; color: #8b4513; transform: translateY(-3px);
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Stats Bar */
+    .landing-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: white; padding: 2.5rem 2rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+    .stat { text-align: center; padding: 0 1rem; border-right: 1px solid #eee; }
+    .stat:last-child { border-right: none; }
+    .stat-num {
+      font-size: 2.8rem; font-weight: 800; color: #8b4513;
+      line-height: 1; margin-bottom: 0.5rem;
+    }
+    .stat-label { font-size: 0.9rem; color: #666; font-weight: 500; }
+
+    /* Features */
+    .landing-features {
+      max-width: 1200px; margin: 4rem auto; padding: 0 2rem;
+    }
+    .feature-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem; margin-top: 2rem;
+    }
+    .feature-card {
+      background: white; padding: 2rem 1.5rem;
+      border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+      text-align: center; transition: 0.3s;
+      border-top: 4px solid transparent;
+    }
+    .feature-card:hover {
+      transform: translateY(-6px);
+      border-top-color: #ffd700;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    }
+    .feature-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .feature-card h3 { color: #5a3e1b; margin-bottom: 0.8rem; font-size: 1.2rem; }
+    .feature-card p { color: #666; font-size: 0.95rem; }
+
+    /* ===== CONTAINER HALAMAN LAIN ===== */
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    .section-title {
+      text-align: center; margin-bottom: 2rem;
+      font-size: 2rem; color: #8b4513; position: relative;
+    }
+    .section-title::after {
+      content: ''; display: block; width: 80px; height: 3px;
+      background: #a0522d; margin: 0.5rem auto 0;
+    }
+
+    /* ===== FORM ===== */
+    .form-container {
+      background: white; border-radius: 15px; padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 3rem;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group.full-width { grid-column: span 2; }
+    .form-group label {
+      font-weight: 600; margin-bottom: 0.5rem; color: #5a3e1b;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 0.8rem; border: 2px solid #e0d6c9; border-radius: 8px;
+      font-size: 1rem; transition: 0.3s; background: #fdfaf7;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: #a0522d;
+      box-shadow: 0 0 3px rgba(160,82,45,0.2);
+    }
+    .btn {
+      background: #8b4513; color: white; border: none;
+      padding: 0.9rem 2rem; font-size: 1rem; border-radius: 8px;
+      cursor: pointer; font-weight: 600; transition: 0.3s; display: inline-block;
+    }
+    .btn:hover {
+      background: #a0522d; transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(139,69,19,0.3);
+    }
+    .btn-secondary { background: #6b8e23; }
+    .btn-secondary:hover { background: #7ba428; }
+    .back-wrap { text-align: center; margin-top: 2rem; }
+
+    /* ===== KATALOG ===== */
+    .katalog-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem; margin-top: 1rem;
+    }
+    .card {
+      background: white; border-radius: 15px; overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: 0.3s;
+      display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+    .card-img { height: 200px; background-size: cover; background-position: center; position: relative; }
+    .card-img .badge {
+      position: absolute; top: 10px; right: 10px;
+      background: #8b4513; color: white;
+      padding: 0.3rem 0.8rem; border-radius: 20px;
+      font-size: 0.8rem; font-weight: 600;
+    }
+    .card-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+    .card-body h3 { font-size: 1.3rem; margin-bottom: 0.5rem; color: #5a3e1b; }
+    .card-body .asal { font-size: 0.9rem; color: #888; margin-bottom: 0.8rem; }
+    .card-body p { color: #555; font-size: 0.95rem; margin-bottom: 1rem; flex: 1; }
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid #eee; padding-top: 1rem; margin-top: auto;
+    }
+    .harga { font-size: 1.2rem; font-weight: 700; color: #8b4513; }
+    .harga span { font-size: 0.8rem; font-weight: 400; color: #888; }
+    .btn-pinjam {
+      background: #6b8e23; color: white; border: none;
+      padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer;
+      font-weight: 600; transition: 0.3s;
+    }
+    .btn-pinjam:hover { background: #7ba428; }
+    .btn-pinjam:disabled { background: #ccc; cursor: not-allowed; }
+
+    /* ===== DAFTAR PEMINJAMAN ===== */
+    .daftar-peminjaman {
+      background: white; border-radius: 15px; padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08); margin-top: 2rem;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { padding: 0.8rem; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f5f1e8; color: #5a3e1b; font-weight: 600; }
+    tr:hover { background: #fdfaf7; }
+    .status { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+    .status.dipinjam { background: #fff3cd; color: #856404; }
+    .status.dikembalikan { background: #d4edda; color: #155724; }
+    .empty-msg { text-align: center; color: #888; padding: 2rem; font-style: italic; }
+
+    /* ===== FOOTER & NOTIF ===== */
+    footer {
+      background: #2d2d2d; color: #aaa; text-align: center;
+      padding: 2rem; margin-top: 3rem;
+    }
+    footer p { margin: 0.3rem 0; }
+    .notif {
+      position: fixed; top: 80px; right: 20px;
+      background: #6b8e23; color: white;
+      padding: 1rem 1.5rem; border-radius: 8px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      z-index: 1000; transform: translateX(150%);
+      transition: 0.4s; max-width: 300px;
+    }
+    .notif.show { transform: translateX(0); }
+    .notif.error { background: #dc3545; }
+
+    /* ===== LOGIN ADMIN ===== */
+    .admin-trigger {
+      color: #888; cursor: pointer; font-size: 0.85rem;
+      text-decoration: underline; margin-top: 0.5rem;
+      display: inline-block; background: none; border: none;
+    }
+    .admin-trigger:hover { color: #ffd700; }
+
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6); z-index: 2000;
+      align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: white; padding: 2rem; border-radius: 15px;
+      max-width: 380px; width: 100%; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      animation: fadeInUp 0.3s ease both;
+    }
+    .modal-box h3 { color: #8b4513; margin-bottom: 0.5rem; }
+    .modal-box p { color: #666; font-size: 0.9rem; margin-bottom: 1.2rem; }
+    .modal-box input {
+      width: 100%; padding: 0.8rem; border: 2px solid #e0d6c9;
+      border-radius: 8px; font-size: 1rem; margin-bottom: 1rem;
+    }
+    .modal-box input:focus { outline: none; border-color: #a0522d; }
+    .modal-btns { display: flex; gap: 0.8rem; }
+    .modal-btns .btn { flex: 1; padding: 0.7rem; font-size: 0.95rem; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      header { flex-direction: column; gap: 1rem; }
+      .landing-hero-content h1 { font-size: 2.2rem; }
+      .landing-hero-content p { font-size: 1rem; }
+      .landing-stats { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+      .stat { border-right: none; }
+      .stat-num { font-size: 2rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full-width { grid-column: span 1; }
+      table { font-size: 0.85rem; }
+      th, td { padding: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <span>🧵</span>
+    <h1>Tenun NTT</h1>
+  </div>
+  <nav>
+    <a href="#daftar" id="navDaftar" onclick="showPage('daftar'); return false;">Daftar Pinjam</a>
+  </nav>
+</header>
+
+<!-- Notifikasi -->
+<div id="notif" class="notif">Peminjaman berhasil!</div>
+
+<!-- ============ HALAMAN: BERANDA (LANDING) ============ -->
+<section id="beranda" class="page active">
+
+  <div class="landing-hero">
+    <div class="landing-hero-overlay"></div>
+    <div class="landing-hero-content">
+      <span class="landing-tag">✦ KOLEKSI TENUN AUTENTIK NTT</span>
+      <h1>Kenakan Warisan Budaya<br><span class="accent">untuk Momen Istimewa</span></h1>
+      <p>Pinjam pakaian adat Nusa Tenggara Timur dengan mudah. Koleksi tenun ikat autentik dari 6 daerah, siap untuk acara adat, pernikahan, hingga sesi foto.</p>
+      <div class="landing-cta">
+        <button class="landing-btn-primary" onclick="showPage('katalog')">Jelajahi Katalog →</button>
+        <button class="btn-secondary" onclick="showPage('peminjaman')">Ajukan Peminjaman</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="landing-stats">
+    <div class="stat">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Koleksi Pakaian</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Daerah NTT</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Tenun Autentik</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label">Pemesanan Online</div>
+    </div>
+  </div>
+
+  <div class="landing-features">
+    <h2 class="section-title">Mengapa Tenun NTT?</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🧵</div>
+        <h3>Tenun Asli</h3>
+        <p>Semua kain ditenun tangan oleh pengrajin lokal dengan motif tradisional yang terjaga.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3>Harga Terjangkau</h3>
+        <p>Mulai dari Rp 80.000/hari. Bayar sesuai kebutuhan, tanpa biaya tersembunyi.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📦</div>
+        <h3>Proses Mudah</h3>
+        <p>Pilih, isi form, dan ajukan. Peminjaman tercatat rapi dan bisa dicek kapan saja.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎉</div>
+        <h3>Cocok Segala Acara</h3>
+        <p>Pernikahan adat, wisuda, festival budaya, atau sekadar sesi foto — semua cocok.</p>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ HALAMAN LAIN ============ -->
+<div class="container">
+
+  <!-- PEMINJAMAN -->
+  <section id="peminjaman" class="page">
+    <h2 class="section-title">Form Peminjaman</h2>
+    <div class="form-container">
+      <form id="formPeminjaman">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="nama">Nama Lengkap</label>
+            <input type="text" id="nama" placeholder="Masukkan nama lengkap" required>
+          </div>
+          <div class="form-group">
+            <label for="telepon">No. Telepon/WA</label>
+            <input type="tel" id="telepon" placeholder="08xxxxxxxxxx" required>
+          </div>
+          <div class="form-group">
+            <label for="pakaian">Pilih Pakaian Adat</label>
+            <select id="pakaian" required>
+              <option value="">-- Pilih Pakaian --</option>
+              <option value="Tenun Ikat Sumba">Tenun Ikat Sumba - Rp 150.000</option>
+              <option value="Kain Tenun Ende">Kain Tenun Ende - Rp 120.000</option>
+              <option value="Sarung Manggarai">Sarung Manggarai - Rp 100.000</option>
+              <option value="Selendang Rote">Selendang Rote - Rp 80.000</option>
+              <option value="Baju Adat Timor">Baju Adat Timor - Rp 130.000</option>
+              <option value="Tenun Alor">Tenun Alor - Rp 140.000</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="jumlah">Jumlah</label>
+            <input type="number" id="jumlah" min="1" value="1" required>
+          </div>
+          <div class="form-group">
+            <label for="tglPinjam">Tanggal Pinjam</label>
+            <input type="date" id="tglPinjam" required>
+          </div>
+          <div class="form-group">
+            <label for="tglKembali">Tanggal Kembali</label>
+            <input type="date" id="tglKembali" required>
+          </div>
+          <div class="form-group full-width">
+            <label for="catatan">Catatan (opsional)</label>
+            <textarea id="catatan" rows="2" placeholder="Contoh: untuk acara pernikahan adat"></textarea>
+          </div>
+        </div>
+        <div style="margin-top: 1.5rem; text-align: right;">
+          <button type="submit" class="btn">Ajukan Peminjaman</button>
+        </div>
+      </form>
+    </div>
+    <div class="back-wrap">
+      <button class="btn btn-secondary" onclick="showPage('katalog')">← Kembali ke Katalog</button>
+    </div>
+  </section>
+
+  <!-- KATALOG -->
+  <section id="katalog" class="page">
+    <h2 class="section-title">Katalog Pakaian Adat</h2>
+    <div class="katalog-grid" id="katalogGrid">
+
+      <!-- Card 1 -->
+      <div class="card">
+        <div class="card-img" style="background-image: url('Kain tenun ikat sumba.JPG');">
+          <span class="badge">Tersedia</span>
+        </div>
+        <div class="card-body">
+          <h3>Tenun Ikat Sumba</h3>
+          <div class="asal">📍 Sumba, NTT</div>
+          <p>Kain tenun ikat khas Sumba dengan motif kuda dan ayam. Cocok untuk acara adat dan formal.</p>
+          <div class="card-footer">
+            <div class="harga">Rp 150.000 <span>/hari</span></div>
+            <button class="btn-pinjam" onclick="pilihPakaian('Tenun Ikat Sumba')">Pinjam</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card">
+        <div class="card-img" style="background-image: url('Kain tenun ikat ende.JPG');">
+          <span class="badge">Tersedia</span>
+        </div>
+        <div class="card-body">
+          <h3>Kain Tenun Ende</h3>
+          <div class="asal">📍 Ende, Flores</div>
+          <p>Tenun ikat Ende dengan warna alami dan motif tradisional yang sarat makna budaya.</p>
+          <div class="card-footer">
+            <div class="harga">Rp 120.000 <span>/hari</span></div>
+            <button class="btn-pinjam" onclick="pilihPakaian('Kain Tenun Ende')">Pinjam</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card">
+        <div class="card-img" style="background-image: url('Kain tenun ikat manggarai.JPG');">
+          <span class="badge">Tersedia</span>
+        </div>
+        <div class="card-body">
+          <h3>Sarung Manggarai</h3>
+          <div class="asal">📍 Manggarai, Flores</div>
+          <p>Sarung tenun Manggarai dengan motif songket dan warna khas. Nyaman dipakai sehari-hari.</p>
+          <div class="card-footer">
+            <div class="harga">Rp 100.000 <span>/hari</span></div>
+            <button class="btn-pinjam" onclick="pilihPakaian('Sarung Manggarai')">Pinjam</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="card">
+        <div class="card-img" style="background-image: url('Kain tenun ikat rote.JPG');">
+          <span class="badge">Tersedia</span>
+        </div>
+        <div class="card-body">
+          <h3>Selendang Rote</h3>
+          <div class="asal">📍 Rote, NTT</div>
+          <p>Selendang tenun Rote dengan motif geometris khas. Cocok sebagai pelengkap busana adat.</p>
+          <div class="card-footer">
+            <div class="harga">Rp 180.000 <span>/hari</span></div>
+            <button class="btn-pinjam" onclick="pilihPakaian('Selendang Rote')">Pinjam</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="card">
+        <div class="card-img" style="background-image: url('pakaian adat timor.JPG');">
+          <span class="badge">Tersedia</span>
+        </div>
+        <div class="card-body">
+          <h3>Baju Adat Timor</h3>
+          <div class="asal">📍 Timor, NTT</div>
+          <p>Baju adat Timor dengan tenun motif bintang dan burung. Perlengkapan lengkap.</p>
+          <div class="card-footer">
+            <div class="harga">Rp 130.000 <span>/hari</span></div>
+            <button class="btn-pinjam" onclick="pilihPakaian('Baju Adat Timor')">Pinjam</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="card">
+        <div class="card-img" style="background-image: url('Pakaian adat alor.JPG');">
+          <span class="badge">Tersedia</span>
+        </div>
+        <div class="card-body">
+          <h3>Tenun Alor</h3>
+          <div class="asal">📍 Alor, NTT</div>
+          <p>Tenun Alor dengan motif naga dan geometris. Warna cerah dan bahan berkualitas.</p>
+          <div class="card-footer">
+            <div class="harga">Rp 140.000 <span>/hari</span></div>
+            <button class="btn-pinjam" onclick="pilihPakaian('Tenun Alor')">Pinjam</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DAFTAR PEMINJAMAN (KHUSUS ADMIN) -->
+  <section id="daftar" class="page">
+    <h2 class="section-title">Daftar Peminjaman (Admin)</h2>
+    <div class="daftar-peminjaman">
+      <div style="background:#fff3cd; color:#856404; padding:1rem; border-radius:8px; margin-bottom:1rem; font-size:0.9rem;">
+        ℹ️ Halaman ini khusus pemilik/admin. Data tersimpan di browser ini (localStorage).
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama</th>
+            <th>Pakaian</th>
+            <th>Tgl Pinjam</th>
+            <th>Tgl Kembali</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabelPeminjaman"></tbody>
+      </table>
+      <div id="emptyMessage" class="empty-msg">Belum ada peminjaman. Silakan isi form terlebih dahulu.</div>
+    </div>
+    <div class="back-wrap">
+      <button class="btn btn-secondary" onclick="showPage('katalog')">← Kembali ke Katalog</button>
+      <button class="btn" style="background:#dc3545; margin-left:0.5rem;" onclick="logoutAdmin()">Logout Admin</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>© 2025 Tenun NTT - Peminjaman Pakaian Adat Nusa Tenggara Timur</p>
+  <p>Melestarikan budaya, merajut kebersamaan.</p>
+  <button class="admin-trigger" onclick="openAdminLogin()">🔒 Admin</button>
+</footer>
+
+<!-- MODAL LOGIN ADMIN -->
+<div id="adminModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>🔐 Login Admin</h3>
+    <p>Masukkan password untuk mengakses Daftar Peminjaman</p>
+    <input type="password" id="adminPass" placeholder="Password admin" onkeypress="if(event.key==='Enter')loginAdmin()">
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeAdminLogin()">Batal</button>
+      <button class="btn" onclick="loginAdmin()">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ========== KONFIGURASI ADMIN ========== */
+  const ADMIN_PASSWORD = 'admin123'; // <<< GANTI PASSWORD DI SINI
+
+  /* ========== DATA ========== */
+  let peminjaman = JSON.parse(localStorage.getItem('peminjamanNTT')) || [];
+
+  /* ========== NAVIGASI HALAMAN ========== */
+  function showPage(id) {
+    // Proteksi halaman daftar
+    if (id === 'daftar' && sessionStorage.getItem('isAdmin') !== 'true') {
+      showNotif('Halaman ini hanya untuk admin!', true);
+      showPage('beranda');
+      return;
+    }
+
+    document.querySelectorAll('.page').forEach(function (s) {
+      s.classList.remove('active');
+    });
+    var target = document.getElementById(id);
+    if (target) target.classList.add('active');
+
+    document.querySelectorAll('nav a').forEach(function (a) {
+      a.classList.remove('active');
+      if (a.getAttribute('href') === '#' + id) a.classList.add('active');
+    });
+
+    history.replaceState(null, '', '#' + id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ========== NOTIFIKASI ========== */
+  function showNotif(msg, isError = false) {
+    const notif = document.getElementById('notif');
+    notif.textContent = msg;
+    notif.className = 'notif show' + (isError ? ' error' : '');
+    setTimeout(() => { notif.className = 'notif'; }, 3000);
+  }
+
+  /* ========== PILIH PAKAIAN ========== */
+  function pilihPakaian(nama) {
+    document.getElementById('pakaian').value = nama;
+    showPage('peminjaman');
+    showNotif('Pakaian "' + nama + '" dipilih. Silakan isi form.');
+  }
+
+  /* ========== RENDER TABEL ========== */
+  function renderTabel() {
+    const tbody = document.getElementById('tabelPeminjaman');
+    const emptyMsg = document.getElementById('emptyMessage');
+
+    if (peminjaman.length === 0) {
+      tbody.innerHTML = '';
+      emptyMsg.style.display = 'block';
+      return;
+    }
+    emptyMsg.style.display = 'none';
+    tbody.innerHTML = peminjaman.map((item, index) => {
+      const statusClass = item.status === 'Dipinjam' ? 'dipinjam' : 'dikembalikan';
+      return `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${item.nama}</td>
+          <td>${item.pakaian} (${item.jumlah}x)</td>
+          <td>${formatTanggal(item.tglPinjam)}</td>
+          <td>${formatTanggal(item.tglKembali)}</td>
+          <td><span class="status ${statusClass}">${item.status}</span></td>
+          <td>
+            ${item.status === 'Dipinjam'
+              ? `<button class="btn-pinjam" style="background:#dc3545;" onclick="kembalikan(${index})">Kembalikan</button>`
+              : '-'}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  /* ========== FORMAT TANGGAL ========== */
+  function formatTanggal(tgl) {
+    if (!tgl) return '-';
+    const d = new Date(tgl);
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  /* ========== SIMPAN KE LOCALSTORAGE ========== */
+  function simpanData() {
+    localStorage.setItem('peminjamanNTT', JSON.stringify(peminjaman));
+  }
+
+  /* ========== HANDLE FORM SUBMIT ========== */
+  document.getElementById('formPeminjaman').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const nama = document.getElementById('nama').value.trim();
+    const telepon = document.getElementById('telepon').value.trim();
+    const pakaian = document.getElementById('pakaian').value;
+    const jumlah = parseInt(document.getElementById('jumlah').value);
+    const tglPinjam = document.getElementById('tglPinjam').value;
+    const tglKembali = document.getElementById('tglKembali').value;
+    const catatan = document.getElementById('catatan').value.trim();
+
+    if (!nama || !telepon || !pakaian || !tglPinjam || !tglKembali) {
+      showNotif('Harap lengkapi semua field yang wajib!', true);
+      return;
+    }
+    if (new Date(tglKembali) < new Date(tglPinjam)) {
+      showNotif('Tanggal kembali tidak boleh sebelum tanggal pinjam!', true);
+      return;
+    }
+    if (jumlah < 1) { showNotif('Jumlah minimal 1!', true); return; }
+
+    peminjaman.push({ nama, telepon, pakaian, jumlah, tglPinjam, tglKembali, catatan, status: 'Dipinjam' });
+    simpanData();
+    renderTabel();
+    this.reset();
+    showNotif('Peminjaman berhasil diajukan!');
+  });
+
+  /* ========== KEMBALIKAN PAKAIAN ========== */
+  function kembalikan(index) {
+    if (confirm('Apakah Anda yakin pakaian ini sudah dikembalikan?')) {
+      peminjaman[index].status = 'Dikembalikan';
+      simpanData();
+      renderTabel();
+      showNotif('Pakaian telah dikembalikan. Terima kasih!');
+    }
+  }
+
+  /* ========== LOGIN ADMIN ========== */
+  function openAdminLogin() {
+    if (sessionStorage.getItem('isAdmin') === 'true') {
+      showPage('daftar');
+      return;
+    }
+    document.getElementById('adminModal').classList.add('show');
+    document.getElementById('adminPass').value = '';
+    setTimeout(() => document.getElementById('adminPass').focus(), 100);
+  }
+
+  function closeAdminLogin() {
+    document.getElementById('adminModal').classList.remove('show');
+  }
+
+  function loginAdmin() {
+    const pass = document.getElementById('adminPass').value;
+    if (pass === ADMIN_PASSWORD) {
+      sessionStorage.setItem('isAdmin', 'true');
+      document.body.classList.add('admin');
+      closeAdminLogin();
+      showPage('daftar');
+      showNotif('Selamat datang, Admin!');
+    } else {
+      showNotif('Password salah!', true);
+    }
+  }
+
+  function logoutAdmin() {
+    sessionStorage.removeItem('isAdmin');
+    document.body.classList.remove('admin');
+    showPage('beranda');
+    showNotif('Anda telah logout.');
+  }
+
+  /* ========== TANGGAL MINIMAL = HARI INI ========== */
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('tglPinjam').min = today;
+  document.getElementById('tglKembali').min = today;
+
+  /* ========== CEK STATUS ADMIN SAAT DIMUAT ========== */
+  if (sessionStorage.getItem('isAdmin') === 'true') {
+    document.body.classList.add('admin');
+  }
+
+  /* ========== SHORTCUT CTRL+SHIFT+A ========== */
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+      e.preventDefault();
+      openAdminLogin();
+    }
+  });
+
+  /* ========== RENDER AWAL & HALAMAN DEFAULT ========== */
+  renderTabel();
+  var hash = window.location.hash.replace('#', '');
+  if (['beranda', 'katalog', 'peminjaman'].indexOf(hash) !== -1) {
+    showPage(hash);
+  } else if (hash === 'daftar' && sessionStorage.getItem('isAdmin') === 'true') {
+    showPage('daftar');
+  } else {
+    showPage('beranda');
+  }
+
+  window.addEventListener('hashchange', function () {
+    var h = window.location.hash.replace('#', '');
+    if (['beranda', 'katalog', 'peminjaman'].indexOf(h) !== -1) {
+      showPage(h);
+    } else if (h === 'daftar' && sessionStorage.getItem('isAdmin') === 'true') {
+      showPage('daftar');
+    } else {
+      showPage('beranda');
+    }
+  });
+</script>
+
+</body>
+</html>
